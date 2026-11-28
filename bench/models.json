@@ -1,0 +1,24 @@
+{
+  "judges": [
+    "anthropic/claude-sonnet-5.5",
+    "openai/gpt-6.2-sol",
+    "google/gemini-4-carbon"
+  ],
+  "models": [
+    "x-ai/grok-4.7",
+    "anthropic/claude-fable-5.2",
+    "anthropic/claude-opus-5.5",
+    "anthropic/claude-sonnet-5.5",
+    "anthropic/claude-haiku-5.5",
+    "openai/gpt-6.2-astra",
+    "openai/gpt-6.2-sol",
+    "google/gemini-4-argon",
+    "google/gemini-4-carbon",
+    "google/gemini-4-neon",
+    "meta/muse-wonder",
+    "deepseek/deepseek-v4-pro-0813",
+    "mistralai/mistral-large-4-0",
+    "qwen/qwen4-max",
+    "moonshotai/kimi-k3.1-pro"
+  ]
+}
