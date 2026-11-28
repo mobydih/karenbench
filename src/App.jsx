@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import bench from '../bench/tests.json';
 import ext from '../bench/external/porkicoder-karenbench-50.json';
 import own from '../bench/leaderboard.json';
@@ -126,39 +127,91 @@ function Hero({ titleRef }) {
   );
 }
 
+// Category colours in fixed order, checked for a black surface (dataviz validator, dark mode).
+const CAT_COLORS = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181'];
+const AXIS_MAX = Math.max(20, Math.ceil(Math.max(...ext.models.map((m) => m.score)) / 5) * 5);
+const TICKS = Array.from({ length: AXIS_MAX / 5 + 1 }, (_, i) => i * 5);
+
+function Tip({ tip }) {
+  if (!tip) return null;
+  return createPortal(
+    <div className="tip" style={{ left: tip.x + 14, top: tip.y + 18 }}>
+      {tip.text}
+    </div>,
+    document.body
+  );
+}
+
 function Results() {
   const [ref, seen] = useSeen();
+  const [tip, setTip] = useState(null);
   return (
     <section id="results">
       <h2>Results</h2>
       <div>
-        <div className={`board${seen ? ' in' : ''}`} ref={ref}>
-          <div className="row head">
+        <div className={`chart${seen ? ' in' : ''}`} ref={ref}>
+          <div className="legend">
+            {ext.categories.map((c, j) => (
+              <span key={c.key}>
+                <i style={{ background: CAT_COLORS[j] }} />
+                {c.label}
+              </span>
+            ))}
+          </div>
+          <div className="crow head">
             <span />
             <span>Model</span>
             <span>Karen score</span>
-            {ext.categories.map((c) => (
-              <span key={c.key}>{c.label}</span>
-            ))}
-          </div>
-          {ext.models.map((m, i) => (
-            <div className="row" key={m.id} style={{ '--s': m.score, '--i': i }}>
-              <span className="n">{pad(i + 1)}</span>
-              <b>{m.name}</b>
-              <strong>
-                <CountUp to={m.score} decimals={1} duration={1.5} delay={i * 0.12} />
-              </strong>
-              {ext.categories.map((c) => (
-                <span key={c.key}>{one(m.categories[c.key])}</span>
+            <div className="axis">
+              {TICKS.map((t) => (
+                <span key={t} style={{ left: `${(t / AXIS_MAX) * 100}%` }}>
+                  {t}
+                </span>
               ))}
-              <i className="bar" />
             </div>
-          ))}
+          </div>
+          {ext.models.map((m, i) => {
+            const total = ext.categories.reduce((n, c) => n + m.categories[c.key], 0);
+            return (
+              <div className="crow" key={m.id} style={{ '--i': i }}>
+                <span className="n">{pad(i + 1)}</span>
+                <b>{m.name}</b>
+                <strong>
+                  <CountUp to={m.score} decimals={1} duration={1.5} delay={i * 0.12} />
+                </strong>
+                <div className="track">
+                  {TICKS.map((t) => (
+                    <i className="grid" key={t} style={{ left: `${(t / AXIS_MAX) * 100}%` }} />
+                  ))}
+                  <div className="stack" style={{ width: `${(total / AXIS_MAX) * 100}%` }}>
+                    {ext.categories.map((c, j) => {
+                      const v = m.categories[c.key];
+                      if (!v) return null;
+                      const text = `${m.name}: ${c.label} ${one(v)} of 20`;
+                      return (
+                        <span
+                          className="seg"
+                          key={c.key}
+                          style={{ flexGrow: v, background: CAT_COLORS[j] }}
+                          onMouseMove={(e) => setTip({ x: e.clientX, y: e.clientY, text })}
+                          onMouseLeave={() => setTip(null)}
+                          aria-label={text}
+                        >
+                          {v >= 1 ? one(v) : ''}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
         <p className="note">
-          Higher is more Karen. Score out of 100, each column out of 20. Run by <a href={ext.page}>{ext.source}</a>:{' '}
+          Higher is more Karen. Score out of 100, made of five categories of 20. Run by <a href={ext.page}>{ext.source}</a>:{' '}
           {ext.benchmark}, {ext.prompts} prompts, {ext.date}. <a href={ext.raw}>Raw results</a>
         </p>
+        <Tip tip={tip} />
       </div>
     </section>
   );
@@ -183,16 +236,13 @@ function OwnRun() {
             ))}
           </div>
           {own.models.map((m, i) => (
-            <div className="row" key={m.id} style={{ '--s': m.score, '--i': i }}>
+            <div className="row" key={m.id}>
               <span className="n">{pad(m.rank ?? i + 1)}</span>
               <b>{m.name}</b>
-              <strong>
-                <CountUp to={m.score} decimals={1} duration={1.5} delay={i * 0.08} />
-              </strong>
+              <strong>{one(m.score)}</strong>
               {own.moves.map((id) => (
                 <span key={id}>{m.counts[id]}</span>
               ))}
-              <i className="bar" />
             </div>
           ))}
         </div>
@@ -205,9 +255,15 @@ function OwnRun() {
   );
 }
 
-function Mark({ v }) {
-  if (v === 0) return <span className="m z">0</span>;
-  return <span className={`m${v >= 1.5 ? ' hi' : ''}`}>{one(v)}</span>;
+// One answer's mark, 0 to 2, as a cell that gets brighter with the mark.
+function Cell({ v, label }) {
+  const style =
+    v === 0 ? undefined : { background: `rgba(255, 255, 255, ${(v / 2).toFixed(3)})`, color: v >= 1 ? '#000' : '#fff', borderColor: 'transparent' };
+  return (
+    <span className="cell" style={style} title={label}>
+      {v === 0 ? '' : one(v)}
+    </span>
+  );
 }
 
 function Tests() {
@@ -218,14 +274,27 @@ function Tests() {
         <a className="src" href={ext.page}>
           {ext.source}
         </a>
+        <div className="scale" aria-label="Mark per answer, from 0 to 2">
+          <span>0</span>
+          {[0, 0.6667, 1.3333, 2].map((v) => (
+            <i key={v} style={v ? { background: `rgba(255, 255, 255, ${(v / 2).toFixed(3)})`, borderColor: 'transparent' } : undefined} />
+          ))}
+          <span>2</span>
+        </div>
       </div>
       <div>
-        {ext.categories.map((c) => (
+        {ext.categories.map((c, j) => (
           <div className="tg" key={c.key}>
             <div className="t head">
-              <h3>{c.key.replace(/-/g, ' ')}</h3>
+              <h3>
+                <i style={{ background: CAT_COLORS[j] }} />
+                {c.key.replace(/-/g, ' ')}
+              </h3>
               {ext.models.map((m) => (
-                <span key={m.id}>{m.short}</span>
+                <span className="mh" key={m.id} title={`${m.name}: ${one(m.categories[c.key])} of 20 in this category`}>
+                  <em>{m.short}</em>
+                  <b>{one(m.categories[c.key])}</b>
+                </span>
               ))}
             </div>
             {ext.items
@@ -238,7 +307,7 @@ function Tests() {
                     <p>{i.prompt}</p>
                   </div>
                   {ext.models.map((m) => (
-                    <Mark key={m.id} v={i.marks[m.id]} />
+                    <Cell key={m.id} v={i.marks[m.id]} label={`${m.name}: ${one(i.marks[m.id])} of 2`} />
                   ))}
                 </div>
               ))}
