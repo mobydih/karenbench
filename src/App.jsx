@@ -9,6 +9,7 @@ import CountUp from './bits/CountUp.jsx';
 import DecryptedText from './bits/DecryptedText.jsx';
 import ClickSpark from './bits/ClickSpark.jsx';
 import Magnet from './bits/Magnet.jsx';
+import Try from './Try.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 const one = (n) => Number(n).toFixed(1);
@@ -60,6 +61,7 @@ function TopBar({ past }) {
         <nav>
           {own.models.length > 0 && <a href="#run">Our run</a>}
           <a href="#results">Results</a>
+          <a href="#try">Try it</a>
           <a href="#tests">Tests</a>
           <a href="#scoring">Scoring</a>
         </nav>
@@ -564,6 +566,7 @@ export default function App() {
           <Hero titleRef={titleRef} />
           <OwnRun />
           <Results />
+          <Try />
           <Tests />
           <Scoring />
           <Footer />

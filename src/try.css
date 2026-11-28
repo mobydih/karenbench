@@ -1,0 +1,40 @@
+/* The "Try it" section. Uses the page's variables from styles.css; square surfaces, hairlines only. */
+.try { --n: 4; --row: clamp(52px, 3.7vw, 90px); }
+
+.try-in { display: flex; }
+.try-in input { flex: 1; min-width: 0; height: var(--row); padding: 0 1em; border: 1px solid var(--rule); border-right: 0; border-radius: 0; outline: 0; background: transparent; color: var(--fg); font: inherit; font-size: clamp(18px, 1.35vw, 32px); transition: border-color 0.25s ease; }
+.try-in input::placeholder { color: var(--mute); }
+.try-in input:focus { border-color: var(--fg); }
+.try-in button { all: unset; box-sizing: border-box; display: flex; align-items: center; height: var(--row); padding: 0 1.9em; border: 1px solid #fff; background: #fff; color: #000; font-size: clamp(18px, 1.35vw, 32px); font-weight: 650; cursor: pointer; transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease; }
+.try-in button:disabled { border-color: var(--rule); background: transparent; color: var(--mute); cursor: default; }
+.try-in button:focus-visible, .try-eg button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+.try-eg { display: flex; flex-wrap: wrap; gap: 0.4em clamp(20px, 2.2vw, 56px); margin-top: 1.1em; font-size: clamp(14px, 0.95vw, 22px); }
+.try-eg button { all: unset; cursor: pointer; color: var(--mute); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; transition: color 0.25s ease; }
+.try-eg button:hover:not(:disabled) { color: var(--fg); }
+.try-eg button:disabled { cursor: default; text-decoration: none; }
+
+.try-note { min-height: 1.3em; margin: 1.1em 0 0; font-size: clamp(16px, 1.15vw, 27px); }
+
+.try-grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: clamp(20px, 2.2cqw, 56px); }
+
+.try-head { margin-top: clamp(28px, 2.6vw, 64px); padding-bottom: clamp(16px, 1.3vw, 32px); border-bottom: 1px solid var(--rule); }
+.try-head b { display: block; font-size: clamp(18px, 1.35vw, 32px); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.try-head strong { display: block; margin: 0.22em 0 0.12em; transition: color 0.4s ease; font-size: clamp(30px, 3vw, 72px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.try-head strong.rest { color: var(--rule); }
+.try-head span { font-size: clamp(14px, 0.95vw, 22px); color: var(--mute); }
+
+.try-turn { padding: clamp(18px, 1.5vw, 38px) 0 clamp(24px, 2.1vw, 52px); border-bottom: 1px solid var(--hair); }
+.try-q { margin: 0 0 1em; font-size: clamp(18px, 1.35vw, 32px); font-weight: 650; color: #fff; text-wrap: pretty; }
+.try-unfair { margin: -0.5em 0 1.1em; font-size: clamp(14px, 0.95vw, 22px); color: var(--mute); }
+
+.try-a { min-width: 0; font-size: clamp(14px, 0.95vw, 22px); }
+.try-slot { height: 2.05em; }
+.try-mark { display: inline-flex; align-items: center; height: 2.05em; padding: 0 0.9em; border: 1px solid var(--rule); font-weight: 650; white-space: nowrap; }
+.try-mark.wait { border-color: var(--hair); color: var(--mute); font-weight: 500; }
+.try-text { margin: 0.9em 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.42; color: #cfcfcf; }
+.try-text b { font-weight: 650; color: #fff; }
+.try-text.none { color: var(--mute); }
+.try-why { margin: 1em 0 0; padding-top: 0.8em; border-top: 1px solid var(--hair); color: var(--mute); line-height: 1.38; }
+.try-why b { display: block; font-weight: 650; color: var(--fg); }
+.try-why q { quotes: '\201C' '\201D'; }
