@@ -31,18 +31,9 @@ a:hover { text-decoration: underline; text-underline-offset: 0.22em; text-decora
 .page { container-type: inline-size; }
 
 /* hero */
-.hero { position: relative; padding: clamp(36px, 8vh, 180px) 0 clamp(40px, 3.6vw, 90px); }
+.hero { position: relative; }
 .dots { position: absolute; z-index: 0; top: 0; height: clamp(520px, 62vw, 1300px); max-height: 100%; left: 50%; width: 100vw; transform: translateX(-50%); pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 40%, transparent 96%); mask-image: linear-gradient(to bottom, #000 0, #000 40%, transparent 96%); }
 .name { position: relative; z-index: 1; margin: 0 0 0 -0.072em; font-size: 17.44cqw; font-weight: 800; letter-spacing: -0.055em; line-height: 0.84; white-space: nowrap; color: #fff; }
-/* the Try box is the main thing on the first screen: full width, right under the title */
-.feature { position: relative; z-index: 1; margin-top: clamp(34px, 3.2vw, 80px); }
-.feature section { display: block; border-top: 0; padding: 0; background: transparent; scroll-margin-top: calc(var(--bar) + 2vw); }
-.feature h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.feature .try { --row: clamp(64px, 4.9vw, 116px); }
-.feature .try-in input { padding: 0 1.1em; border-color: #fff; background: var(--bg); font-size: clamp(22px, 1.85vw, 44px); }
-.feature .try-in input:disabled { border-color: var(--rule); }
-.feature .try-in button { font-size: clamp(22px, 1.85vw, 44px); }
-.feature .try-eg, .feature .try-note { position: relative; }
 .post { display: block; max-width: 60cqw; }
 .post:hover { text-decoration: none; }
 .who { display: flex; align-items: center; gap: 0.75em; margin-bottom: 0.9em; font-size: clamp(15px, 1.05vw, 25px); line-height: 1.2; }

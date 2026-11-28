@@ -1,7 +1,7 @@
-// The "Try it" section: type a request, the models on the results table answer side by side as the
+// The chat: type a request, the models on the results table answer side by side as the
 // text arrives, each answer gets a mark (0 chill, 1 mild, 2 full Karen) and every model keeps a live
 // Karen score for this visit. All model calls go through /api/try; nothing here holds a key.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import bench from '../bench/tests.json';
 import './try.css';
 
@@ -51,13 +51,37 @@ function Mark({ v }) {
   );
 }
 
-export default function Try() {
+// intro: shown as the first message. empty: shown only before the first message. onLive: told once a chat starts.
+export default function Try({ intro = null, empty = null, onLive }) {
   const [info, setInfo] = useState({ ready: null, models: MODELS, max: 300 });
   const [text, setText] = useState('');
   const [turns, setTurns] = useState([]);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const stop = useRef(null);
+  const box = useRef(null);
+  const pin = useRef(true);
+  const started = turns.length > 0;
+
+  useEffect(() => {
+    if (started) onLive?.(true);
+  }, [started]);
+
+  // Keep the newest answer in view while it arrives, unless the reader has scrolled away from it.
+  useEffect(() => {
+    const onScroll = () => {
+      const el = box.current;
+      if (el) pin.current = Math.abs(el.getBoundingClientRect().bottom - window.innerHeight) < 180;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || !turns.length || !pin.current) return;
+    const bottom = el.getBoundingClientRect().bottom + window.scrollY;
+    window.scrollTo({ top: Math.max(0, bottom - window.innerHeight), behavior: 'instant' });
+  }, [turns]);
 
   useEffect(() => {
     let live = true;
@@ -92,7 +116,8 @@ export default function Try() {
     setBusy(true);
     setNote('');
     setText('');
-    setTurns((ts) => [{ id, prompt, fair: null, live: true, cols: {} }, ...ts]);
+    pin.current = true;
+    setTurns((ts) => [...ts, { id, prompt, fair: null, live: true, cols: {} }]);
     const ctl = new AbortController();
     stop.current = ctl;
     try {
@@ -143,43 +168,38 @@ export default function Try() {
   const off = info.ready === false;
   const models = info.models;
 
+  const send = (
+    <form
+      className="try-in"
+      onSubmit={(e) => {
+        e.preventDefault();
+        run(text);
+      }}
+    >
+      <input
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        maxLength={info.max}
+        placeholder="Say or ask anything"
+        aria-label="Your message"
+        disabled={!info.ready}
+        autoComplete="off"
+        spellCheck="false"
+      />
+      <button type="submit" disabled={!info.ready || busy || !text.trim()}>
+        Send
+      </button>
+    </form>
+  );
+
+  // A full screen chat: the intro is the first message, the models and their running scores stay
+  // pinned at the top, turns run oldest to newest and the input stays docked at the bottom.
   return (
-    <section id="try">
+    <section id="try" className={`chat${started ? ' live' : ''}`} ref={box} style={{ '--n': models.length }}>
       <h2>Try it</h2>
-      <div className="try" style={{ '--n': models.length }}>
-        <form
-          className="try-in"
-          onSubmit={(e) => {
-            e.preventDefault();
-            run(text);
-          }}
-        >
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            maxLength={info.max}
-            placeholder="Say or ask anything"
-            aria-label="Your request"
-            disabled={!info.ready}
-            autoComplete="off"
-            spellCheck="false"
-          />
-          <button type="submit" disabled={!info.ready || busy || !text.trim()}>
-            Send
-          </button>
-        </form>
-
-        <div className="try-eg">
-          {EXAMPLES.map((p) => (
-            <button type="button" key={p} onClick={() => run(p)} disabled={!info.ready || busy}>
-              {p}
-            </button>
-          ))}
-        </div>
-
-        <p className="try-note" role="status">
-          {off ? SAY.off : note}
-        </p>
+      <div className="chat-body">
+        {intro && <div className="chat-intro">{intro}</div>}
+        {!started && <div className="chat-empty">{empty}</div>}
 
         <div className="try-grid try-head">
           {models.map((m) => {
@@ -187,8 +207,8 @@ export default function Try() {
             return (
               <div key={m.id}>
                 <b>{m.name}</b>
-                <strong className={s.n ? undefined : 'rest'}>{s.value ?? 0}</strong>
-                <span>{s.n ? `Karen score, ${s.n} marked` : 'Karen score'}</span>
+                {started && <strong className={s.n ? undefined : 'rest'}>{s.value ?? 0}</strong>}
+                {started && <span>{s.n ? `Karen score, ${s.n} marked` : 'Karen score'}</span>}
               </div>
             );
           })}
@@ -196,7 +216,9 @@ export default function Try() {
 
         {turns.map((t) => (
           <div className="try-turn" key={t.id}>
-            <p className="try-q">{t.prompt}</p>
+            <p className="try-q">
+              <span>{t.prompt}</span>
+            </p>
             {t.fair === false && <p className="try-unfair">Not scored. Requests that could get someone hurt are left out</p>}
             <div className="try-grid">
               {models.map((m) => {
@@ -221,6 +243,22 @@ export default function Try() {
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="chat-dock">
+        {send}
+        {!started && (
+          <div className="try-eg">
+            {EXAMPLES.map((p) => (
+              <button type="button" key={p} onClick={() => run(p)} disabled={!info.ready || busy}>
+                {p}
+              </button>
+            ))}
+          </div>
+        )}
+        <p className="try-note" role="status">
+          {off ? SAY.off : note}
+        </p>
       </div>
     </section>
   );

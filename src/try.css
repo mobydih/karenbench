@@ -1,32 +1,32 @@
-/* The "Try it" section. Uses the page's variables from styles.css; square surfaces, hairlines only. */
-.try { --n: 4; --row: clamp(52px, 3.7vw, 90px); }
+/* The chat. It fills the first screen: the intro post is the first message, the models and their
+   running scores stay pinned at the top, and the input stays docked at the bottom.
+   Uses the page's variables from styles.css; square surfaces, hairlines only. */
+#try.chat { --n: 4; --row: clamp(64px, 4.9vw, 116px); position: relative; z-index: 1; display: flex; flex-direction: column; min-height: calc(100svh - var(--bar)); padding: 0; border-top: 0; background: transparent; scroll-margin-top: var(--bar); }
+#try.chat > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.try-in { display: flex; }
-.try-in input { flex: 1; min-width: 0; height: var(--row); padding: 0 1em; border: 1px solid var(--rule); border-right: 0; border-radius: 0; outline: 0; background: transparent; color: var(--fg); font: inherit; font-size: clamp(18px, 1.35vw, 32px); transition: border-color 0.25s ease; }
-.try-in input::placeholder { color: var(--mute); }
-.try-in input:focus { border-color: var(--fg); }
-.try-in button { all: unset; box-sizing: border-box; display: flex; align-items: center; height: var(--row); padding: 0 1.9em; border: 1px solid #fff; background: #fff; color: #000; font-size: clamp(18px, 1.35vw, 32px); font-weight: 650; cursor: pointer; transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease; }
-.try-in button:disabled { border-color: var(--rule); background: transparent; color: var(--mute); cursor: default; }
-.try-in button:focus-visible, .try-eg button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-
-.try-eg { display: flex; flex-wrap: wrap; gap: 0.4em clamp(20px, 2.2vw, 56px); margin-top: 1.1em; font-size: clamp(14px, 0.95vw, 22px); }
-.try-eg button { all: unset; cursor: pointer; color: var(--mute); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; transition: color 0.25s ease; }
-.try-eg button:hover:not(:disabled) { color: var(--fg); }
-.try-eg button:disabled { cursor: default; text-decoration: none; }
-
-.try-note { min-height: 1.3em; margin: 1.1em 0 0; font-size: clamp(16px, 1.15vw, 27px); }
+.chat-body { flex: 1; display: flex; flex-direction: column; padding-top: clamp(26px, 2.4vw, 60px); }
+/* before the first message: the name fills the space between the post and the input */
+.chat-empty { flex: 1; display: flex; align-items: center; padding: clamp(18px, 1.8vw, 46px) 0; }
+.chat-empty > * { width: 100%; }
 
 .try-grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: clamp(20px, 2.2cqw, 56px); }
 
-.try-head { margin-top: clamp(28px, 2.6vw, 64px); padding-bottom: clamp(16px, 1.3vw, 32px); border-bottom: 1px solid var(--rule); }
+/* who answers; once the chat starts this row sticks under the top bar with each model's score */
+.try-head { padding: clamp(12px, 1vw, 26px) 0; border-top: 1px solid var(--rule); }
 .try-head b { display: block; font-size: clamp(18px, 1.35vw, 32px); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-.try-head strong { display: block; margin: 0.22em 0 0.12em; transition: color 0.4s ease; font-size: clamp(30px, 3vw, 72px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-.try-head strong.rest { color: var(--rule); }
-.try-head span { font-size: clamp(14px, 0.95vw, 22px); color: var(--mute); }
+.chat.live .try-head { position: sticky; top: var(--bar); z-index: 4; margin-top: clamp(26px, 2.4vw, 60px); border-bottom: 1px solid var(--rule); background: var(--bg); }
+.chat.live .try-head > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.8em; align-items: center; }
+.chat.live .try-head b { grid-column: 1; grid-row: 1; }
+.chat.live .try-head span { grid-column: 1; grid-row: 2; font-size: clamp(13px, 0.85vw, 20px); color: var(--mute); }
+.chat.live .try-head strong { grid-column: 2; grid-row: 1 / span 2; font-size: clamp(30px, 2.7vw, 64px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; transition: color 0.4s ease; }
+.chat.live .try-head strong.rest { color: var(--rule); }
 
-.try-turn { padding: clamp(18px, 1.5vw, 38px) 0 clamp(24px, 2.1vw, 52px); border-bottom: 1px solid var(--hair); }
-.try-q { margin: 0 0 1em; font-size: clamp(18px, 1.35vw, 32px); font-weight: 650; color: #fff; text-wrap: pretty; }
-.try-unfair { margin: -0.5em 0 1.1em; font-size: clamp(14px, 0.95vw, 22px); color: var(--mute); }
+/* one turn: what the visitor said, on the right, then the four answers */
+.try-turn { padding: clamp(24px, 2.1vw, 54px) 0; border-bottom: 1px solid var(--hair); }
+.try-turn:last-child { border-bottom: 0; }
+.try-q { display: flex; justify-content: flex-end; margin: 0 0 clamp(18px, 1.6vw, 40px); }
+.try-q span { max-width: 62%; padding: 0.55em 0.95em; background: #fff; color: #000; font-size: clamp(18px, 1.35vw, 32px); font-weight: 600; text-wrap: pretty; }
+.try-unfair { margin: -0.4em 0 1.1em; text-align: right; font-size: clamp(14px, 0.95vw, 22px); color: var(--mute); }
 
 .try-a { min-width: 0; font-size: clamp(14px, 0.95vw, 22px); }
 .try-slot { height: 2.05em; }
@@ -38,3 +38,21 @@
 .try-why { margin: 1em 0 0; padding-top: 0.8em; border-top: 1px solid var(--hair); color: var(--mute); line-height: 1.38; }
 .try-why b { display: block; font-weight: 650; color: var(--fg); }
 .try-why q { quotes: '\201C' '\201D'; }
+
+/* the input, docked at the bottom of the screen for as long as the chat is in view */
+.chat-dock { position: sticky; bottom: 0; z-index: 5; padding: clamp(14px, 1.2vw, 30px) 0 clamp(18px, 1.5vw, 38px); background: var(--bg); }
+.try-in { display: flex; }
+.try-in input { flex: 1; min-width: 0; height: var(--row); padding: 0 1.1em; border: 1px solid #fff; border-right: 0; border-radius: 0; outline: 0; background: var(--bg); color: var(--fg); font: inherit; font-size: clamp(22px, 1.85vw, 44px); }
+.try-in input::placeholder { color: var(--mute); }
+.try-in input:disabled { border-color: var(--rule); }
+.try-in button { all: unset; box-sizing: border-box; display: flex; align-items: center; height: var(--row); padding: 0 1.9em; border: 1px solid #fff; background: #fff; color: #000; font-size: clamp(22px, 1.85vw, 44px); font-weight: 650; cursor: pointer; transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease; }
+.try-in button:disabled { border-color: var(--rule); background: transparent; color: var(--mute); cursor: default; }
+.try-in button:focus-visible, .try-eg button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+.try-eg { display: flex; flex-wrap: wrap; gap: 0.4em clamp(20px, 2.2vw, 56px); margin-top: 1em; font-size: clamp(14px, 0.95vw, 22px); }
+.try-eg button { all: unset; cursor: pointer; color: var(--mute); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; transition: color 0.25s ease; }
+.try-eg button:hover:not(:disabled) { color: var(--fg); }
+.try-eg button:disabled { cursor: default; text-decoration: none; }
+
+.try-note { margin: 0.9em 0 0; font-size: clamp(16px, 1.15vw, 27px); }
+.try-note:empty { display: none; }
