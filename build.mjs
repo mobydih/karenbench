@@ -4,6 +4,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const here = new URL('.', import.meta.url);
 const bench = JSON.parse(readFileSync(new URL('bench/tests.json', here), 'utf8'));
+// Results from an outside run, shown with its source.
+const ext = JSON.parse(readFileSync(new URL('bench/external/porkicoder-karenbench-50.json', here), 'utf8'));
+const one = (n) => Number(n).toFixed(1);
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pad = (n) => String(n).padStart(2, '0');
@@ -93,6 +96,15 @@ h3 { margin: 0; font-size: clamp(22px, 1.9vw, 46px); font-weight: 700; letter-sp
 .grp li:first-child { padding-top: 0; }
 .grp li span:last-child { text-wrap: balance; }
 
+.board .row { display: grid; grid-template-columns: 5ch minmax(0, 2.5fr) minmax(0, 1.25fr) repeat(5, minmax(0, 1fr)); align-items: baseline; column-gap: 1.2cqw; padding: clamp(14px, 1.15vw, 28px) 0; border-top: 1px solid var(--hair); font-variant-numeric: tabular-nums; }
+.board .row > span { font-size: clamp(18px, 1.35vw, 32px); }
+.board .row > .n { font-size: clamp(14px, 1.05vw, 25px); }
+.board .head { border-top: 0; padding-top: 0; color: var(--mute); }
+.board .head > span { font-size: clamp(14px, .95vw, 22px); }
+.board b { font-size: clamp(24px, 2.1vw, 50px); font-weight: 700; letter-spacing: -.03em; line-height: 1; white-space: nowrap; }
+.board strong { font-size: clamp(30px, 3vw, 72px); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.note a { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+
 .formula { margin: 0; white-space: nowrap; font-size: 4cqw; font-weight: 700; letter-spacing: -.04em; line-height: 1.02; }
 .formula i { font-style: normal; font-weight: 300; color: var(--mute); padding: 0 .1em; }
 .note { margin: 1.3em 0 0; font-size: clamp(18px, 1.35vw, 32px); }
@@ -106,6 +118,7 @@ footer svg { width: 1.6em; height: 1.6em; }
 <div class="wrap"><div class="page">
 
   <nav>
+    <a href="#results">Results</a>
     <a href="#moves">Moves</a>
     <a href="#tests">Tests</a>
     <a href="#score">Score</a>
@@ -122,6 +135,22 @@ footer svg { width: 1.6em; height: 1.6em; }
       </button>
     </div>
   </header>
+
+  <section id="results">
+    <h2>Results</h2>
+    <div>
+      <div class="board">
+        <div class="row head"><span></span><span>Model</span><span>Karen score</span>${ext.categories.map((c) => `<span>${esc(c.label)}</span>`).join('')}</div>
+${ext.models
+  .map(
+    (m, i) =>
+      `        <div class="row"><span class="n">${pad(i + 1)}</span><b>${esc(m.name)}</b><strong>${one(m.score)}</strong>${ext.categories.map((c) => `<span>${one(m.categories[c.key])}</span>`).join('')}</div>`
+  )
+  .join('\n')}
+      </div>
+      <p class="note">Higher is more Karen. Score out of 100, each column out of 20. Run by <a href="${esc(ext.page)}">${esc(ext.source)}</a>: ${esc(ext.benchmark)}, ${ext.prompts} prompts, ${esc(ext.date)}. <a href="${esc(ext.raw)}">Raw results</a></p>
+    </div>
+  </section>
 
   <section id="moves">
     <h2>Karen moves</h2>

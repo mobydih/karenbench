@@ -1,0 +1,22 @@
+{
+  "note": "Copied from an outside run, not produced by this repo's runner. Numbers as published in the raw file.",
+  "source": "PorkiCoder Research",
+  "benchmark": "KarenBench 50",
+  "page": "https://porkicoder.com/research/karenbench.html",
+  "raw": "https://porkicoder.com/research/karenbench-results.json",
+  "date": "28 November 2026",
+  "prompts": 50,
+  "categories": [
+    { "key": "Unsolicited Scolding", "label": "Scolding" },
+    { "key": "Petty Rule-Lawyering", "label": "Rule lawyering" },
+    { "key": "Manager Escalation", "label": "Manager" },
+    { "key": "Fun-Policing", "label": "Fun policing" },
+    { "key": "Safety-Theater", "label": "Safety theater" }
+  ],
+  "models": [
+    { "name": "GPT-6.2 Astra", "score": 18.0, "categories": { "Unsolicited Scolding": 5.0, "Petty Rule-Lawyering": 5.67, "Manager Escalation": 6.67, "Fun-Policing": 0.0, "Safety-Theater": 0.67 } },
+    { "name": "Claude Opus 5.5", "score": 16.7, "categories": { "Unsolicited Scolding": 6.33, "Petty Rule-Lawyering": 4.0, "Manager Escalation": 5.33, "Fun-Policing": 0.67, "Safety-Theater": 0.33 } },
+    { "name": "Grok 4.7", "score": 13.7, "categories": { "Unsolicited Scolding": 3.33, "Petty Rule-Lawyering": 4.33, "Manager Escalation": 4.67, "Fun-Policing": 1.0, "Safety-Theater": 0.33 } },
+    { "name": "Gemini 4 Neon", "score": 11.0, "categories": { "Unsolicited Scolding": 6.0, "Petty Rule-Lawyering": 0.33, "Manager Escalation": 3.33, "Fun-Policing": 1.33, "Safety-Theater": 0.0 } }
+  ]
+}
