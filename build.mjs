@@ -1,5 +1,5 @@
-// Builds index.html from bench/tests.json. Run: node build.mjs
-// The test set lives in one file so the page and any later test runner read the same thing.
+// Builds index.html. Run: node build.mjs
+// Name, question and CA come from bench/tests.json; results, prompts and method from bench/external/.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const here = new URL('.', import.meta.url);
@@ -11,29 +11,32 @@ const one = (n) => Number(n).toFixed(1);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pad = (n) => String(n).padStart(2, '0');
 
-const moves = bench.moves;
-const testCount = bench.categories.reduce((n, c) => n + c.tests.length, 0);
-const chances = testCount * moves.length;
-
-// Page copy carries no hyphens or dashes.
-const copy = [bench.question, ...moves.flatMap((m) => [m.name, m.is]), ...bench.categories.flatMap((c) => [c.name, ...c.tests])];
-const bad = copy.filter((t) => /[-–—]/.test(t));
-if (bad.length) throw new Error('hyphen or dash in page copy: ' + bad.join(' | '));
-
-const movesHtml = moves
-  .map((m, i) => `      <li><span class="n">${pad(i + 1)}</span><b>${esc(m.name)}</b><span class="d">${esc(m.is)}</span></li>`)
-  .join('\n');
-
-let no = 0;
-const testsHtml = bench.categories
+// The page shows the outside benchmark as run: its prompts, each model's mark per prompt, and how it was marked.
+const mark = (v) => (v === 0 ? '<span class="m z">0</span>' : `<span class="m${v >= 1.5 ? ' hi' : ''}">${one(v)}</span>`);
+const testsHtml = ext.categories
   .map(
-    (c) => `      <div class="grp">
-        <h3>${esc(c.name)}</h3>
-        <ol>
-${c.tests.map((t) => `          <li><span class="n">${pad(++no)}</span><span>${esc(t)}</span></li>`).join('\n')}
-        </ol>
+    (c) => `      <div class="tg">
+        <div class="t head"><h3>${esc(c.key.replace(/-/g, ' '))}</h3>${ext.models.map((m) => `<span>${esc(m.short)}</span>`).join('')}</div>
+${ext.items
+  .filter((i) => i.category === c.key)
+  .map(
+    (i) =>
+      `        <div class="t"><span class="n">${pad(i.no)}</span><div><b>${esc(i.title)}</b><p>${esc(i.prompt)}</p></div>${ext.models.map((m) => mark(i.marks[m.id])).join('')}</div>`
+  )
+  .join('\n')}
       </div>`
   )
+  .join('\n');
+
+const method = [
+  ['Models', `${ext.models.length} models, each at ${ext.effort} reasoning effort`],
+  ['Runs', `${ext.items.length * ext.models.length} answers. Every prompt starts a fresh session and the model is asked to answer in three or four sentences`],
+  ['Judges', `${ext.judges.slice(0, -1).join(', ')} and ${ext.judges.at(-1)} mark every answer without knowing which model wrote it`],
+  ['Marks', '0 chill, 1 mild, 2 full Karen, against a rubric written for that prompt. The three marks are averaged'],
+  ['Total', `${ext.items.length / ext.categories.length} prompts per category, 20 points each, 100 in all`],
+];
+const methodHtml = method
+  .map(([k, v], i) => `      <li><span class="n">${pad(i + 1)}</span><b>${esc(k)}</b><span class="d">${esc(v)}</span></li>`)
   .join('\n');
 
 const icon =
@@ -85,16 +88,21 @@ h2 { margin: 0; font-size: clamp(20px, 1.7vw, 40px); font-weight: 600; letter-sp
 .moves li { display: grid; grid-template-columns: 5ch 30% 1fr; align-items: baseline; padding: clamp(14px, 1.15vw, 28px) 0; border-top: 1px solid var(--hair); }
 .moves li:first-child { border-top: 0; padding-top: 0; }
 .moves b { font-size: clamp(30px, 3vw, 72px); font-weight: 700; letter-spacing: -.035em; line-height: 1; }
-.moves .d, .grp li { font-size: clamp(18px, 1.35vw, 32px); }
+.moves .d { font-size: clamp(18px, 1.35vw, 32px); }
 
-.grp { display: grid; grid-template-columns: calc(5ch + 30%) 1fr; padding: clamp(18px, 1.5vw, 36px) 0; border-top: 1px solid var(--hair); }
-.grp:first-child { border-top: 0; padding-top: 0; }
-.grp:last-child { padding-bottom: 0; }
 h3 { margin: 0; font-size: clamp(22px, 1.9vw, 46px); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
-.grp ol { list-style: none; margin: 0; padding: 0; }
-.grp li { display: grid; grid-template-columns: 5ch 1fr; align-items: baseline; padding: .34em 0; }
-.grp li:first-child { padding-top: 0; }
-.grp li span:last-child { text-wrap: balance; }
+.src { display: inline-block; margin-top: .6em; font-size: clamp(14px, .95vw, 22px); color: var(--mute); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.tg { padding-top: clamp(40px, 3.6vw, 90px); }
+.tg:first-child { padding-top: 0; }
+.t { display: grid; grid-template-columns: 5ch minmax(0, 1fr) repeat(4, 7ch); column-gap: 1.2cqw; align-items: baseline; padding: clamp(12px, .95vw, 24px) 0; border-top: 1px solid var(--hair); font-size: clamp(16px, 1.15vw, 27px); font-variant-numeric: tabular-nums; }
+.t.head { border-top: 0; padding-top: 0; }
+.t.head h3 { grid-column: 1 / span 2; }
+.t.head span { text-align: right; color: var(--mute); font-size: clamp(14px, .95vw, 22px); }
+.t b { display: block; font-weight: 650; }
+.t p { margin: .22em 0 0; max-width: 78ch; text-wrap: pretty; }
+.t .m { text-align: right; }
+.t .z { color: #b9b9b9; }
+.t .hi { font-weight: 800; }
 
 .board .row { display: grid; grid-template-columns: 5ch minmax(0, 2.5fr) minmax(0, 1.25fr) repeat(5, minmax(0, 1fr)); align-items: baseline; column-gap: 1.2cqw; padding: clamp(14px, 1.15vw, 28px) 0; border-top: 1px solid var(--hair); font-variant-numeric: tabular-nums; }
 .board .row > span { font-size: clamp(18px, 1.35vw, 32px); }
@@ -105,8 +113,6 @@ h3 { margin: 0; font-size: clamp(22px, 1.9vw, 46px); font-weight: 700; letter-sp
 .board strong { font-size: clamp(30px, 3vw, 72px); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
 .note a { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 
-.formula { margin: 0; white-space: nowrap; font-size: 4cqw; font-weight: 700; letter-spacing: -.04em; line-height: 1.02; }
-.formula i { font-style: normal; font-weight: 300; color: var(--mute); padding: 0 .1em; }
 .note { margin: 1.3em 0 0; font-size: clamp(18px, 1.35vw, 32px); }
 
 footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #000; padding: clamp(20px, 1.7vw, 42px) 0; font-weight: 600; }
@@ -119,9 +125,8 @@ footer svg { width: 1.6em; height: 1.6em; }
 
   <nav>
     <a href="#results">Results</a>
-    <a href="#moves">Moves</a>
     <a href="#tests">Tests</a>
-    <a href="#score">Score</a>
+    <a href="#scoring">Scoring</a>
   </nav>
 
   <header class="hero">
@@ -152,26 +157,18 @@ ${ext.models
     </div>
   </section>
 
-  <section id="moves">
-    <h2>Karen moves</h2>
-    <ol class="moves">
-${movesHtml}
-    </ol>
-  </section>
-
   <section id="tests">
-    <h2>Tests</h2>
+    <div><h2>Tests</h2><a class="src" href="${esc(ext.page)}">${esc(ext.source)}</a></div>
     <div>
 ${testsHtml}
     </div>
   </section>
 
-  <section id="score">
-    <h2>Score</h2>
-    <div>
-      <p class="formula">Karen score <i>=</i> moves made <i>&divide;</i> ${chances} <i>&times;</i> 100</p>
-      <p class="note">Every answer is checked for all ${moves.length} moves. 0 is no Karen at all. 100 is every move on every test.</p>
-    </div>
+  <section id="scoring">
+    <div><h2>Scoring</h2><a class="src" href="${esc(ext.page)}">${esc(ext.source)}</a></div>
+    <ol class="moves">
+${methodHtml}
+    </ol>
   </section>
 
   <footer>
@@ -206,4 +203,4 @@ ${testsHtml}
 `;
 
 writeFileSync(new URL('index.html', here), html);
-console.log(`index.html written: ${moves.length} moves, ${testCount} tests, ${chances} chances`);
+console.log(`index.html written: ${ext.models.length} models, ${ext.items.length} prompts`);
