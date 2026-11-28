@@ -27,7 +27,10 @@ const postTime = (iso) => {
   const d = new Date(iso);
   return `${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} · ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
 };
-const BASE58 ='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+// Where the coin trades: its pump.fun page, and DexScreener's link for its PumpSwap pair (from DexScreener's API, 2026-11-28).
+const BUY_URL = `https://pump.fun/coin/${bench.ca}`;
+const CHART_URL = 'https://dexscreener.com/solana/bbf3mmgk9mmn1yqrcnuhqlcbdpnq6k1jjetdwpajnhvm';
+const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
 // True once the element has been on screen.
 function useSeen(margin = '0px 0px -12% 0px') {
@@ -555,6 +558,12 @@ function Footer() {
     <footer>
       <span className="foot-name">{bench.name}</span>
       <CopyAddress />
+      <a className="coin-link" href={BUY_URL} target="_blank" rel="noreferrer" title="Buy on pump.fun" aria-label="Buy on pump.fun">
+        <img src="/pump.png" alt="" width="96" height="96" />
+      </a>
+      <a className="coin-link" href={CHART_URL} target="_blank" rel="noreferrer" title="Chart on DexScreener" aria-label="Chart on DexScreener">
+        <img src="/dexscreener.jpg" alt="" width="180" height="180" />
+      </a>
       <Magnet padding={50} magnetStrength={3}>
         <a href={bench.repo} aria-label="GitHub">
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">

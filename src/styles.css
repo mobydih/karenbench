@@ -151,8 +151,12 @@ h3 { margin: 0; font-size: clamp(22px, 1.9vw, 46px); font-weight: 700; letter-sp
 .moves .d { font-size: clamp(18px, 1.35vw, 32px); }
 
 footer { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--rule); padding: clamp(20px, 1.7vw, 42px) 0; font-weight: 600; background: var(--bg); }
+footer { gap: clamp(14px, 1.3vw, 32px); }
 footer a { display: flex; }
-footer .spark { margin-left: auto; margin-right: clamp(24px, 2.8vw, 70px); }
+footer .foot-name { margin-right: auto; }
+footer .spark { margin-right: clamp(8px, 1.2vw, 30px); }
+footer .coin-link img { display: block; width: 1.6em; height: 1.6em; transition: opacity 0.2s ease; }
+footer .coin-link:hover img { opacity: 0.75; }
 footer .ca { font-size: clamp(14px, 1vw, 24px); font-weight: 400; }
 footer svg { width: 1.6em; height: 1.6em; }
 
