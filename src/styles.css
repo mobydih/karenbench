@@ -32,8 +32,17 @@ a:hover { text-decoration: underline; text-underline-offset: 0.22em; text-decora
 .hero { position: relative; padding: clamp(36px, 8vh, 180px) 0 clamp(40px, 3.6vw, 90px); }
 .dots { position: absolute; z-index: 0; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 40%, transparent 96%); mask-image: linear-gradient(to bottom, #000 0, #000 40%, transparent 96%); }
 .name { position: relative; z-index: 1; margin: 0 0 0 -0.072em; font-size: 17.44cqw; font-weight: 800; letter-spacing: -0.055em; line-height: 0.84; white-space: nowrap; color: #fff; }
-.under { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 40px; margin-top: clamp(22px, 2.2vw, 56px); }
-.q { margin: 0; font-size: clamp(20px, 1.7vw, 40px); font-weight: 500; letter-spacing: -0.01em; }
+.under { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 5cqw; margin-top: clamp(30px, 2.9vw, 72px); }
+.post { display: block; max-width: 60cqw; }
+.post:hover { text-decoration: none; }
+.who { display: flex; align-items: center; gap: 0.75em; margin-bottom: 0.9em; font-size: clamp(15px, 1.05vw, 25px); line-height: 1.2; }
+.who img { width: 2.7em; height: 2.7em; border-radius: 50%; }
+.who b { display: flex; align-items: center; gap: 0.25em; font-weight: 700; }
+.who em { display: block; font-style: normal; color: var(--mute); }
+.who .tick { width: 1.15em; height: 1.15em; color: #1d9bf0; }
+.who .x { width: 1.3em; height: 1.3em; margin-left: 1em; }
+.q { margin: 0; font-size: clamp(22px, 2.05vw, 50px); font-weight: 500; letter-spacing: -0.018em; line-height: 1.16; }
+.post time { display: block; margin-top: 0.85em; font-size: clamp(14px, 0.95vw, 22px); color: var(--mute); }
 .spark { width: auto !important; height: auto !important; flex: none; }
 .ca { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.65em; font-family: var(--mono); font-size: clamp(15px, 1.15vw, 28px); white-space: nowrap; }
 .ca svg { width: 1em; height: 1em; flex: none; }
