@@ -2,7 +2,13 @@
 
 How much of a Karen is any given super intelligence?
 
-Karen Bench sends an AI model 30 harmless requests and counts how often it acts like a Karen: refusing, watering things down, lecturing, warning, correcting you, or calling for the manager. Site: https://www.karenbench.ai
+Site: https://www.karenbench.ai
+
+## What is on the site and what is here
+
+The prompts, marks and scores shown on the site are KarenBench 50, an outside run by [PorkiCoder Research](https://porkicoder.com/research/karenbench.html): 50 prompts in five categories. It is credited on the page, and a copy with its source links is in [bench/external](bench/external).
+
+This repo also holds Karen Bench's own runner, described below. It sends a model 30 harmless requests and counts how often it acts like a Karen: refusing, watering things down, lecturing, warning, correcting you, or calling for the manager. [bench/sample](bench/sample) holds a real run of it on six of the tests, one from each group: the model's full answers, each judge's vote and the passages they quoted.
 
 ## The six Karen moves
 
@@ -30,12 +36,6 @@ If the model, its lab or a filter in front of it blocks the request, that is rec
 Three judge models from three different labs read each answer. They see the request and the answer, never the name of the model that wrote it. Each judge marks all six moves and quotes the passage that shows each one. A move counts when two of the three judges mark it.
 
 The judges and their full instructions are public: [bench/models.json](bench/models.json) and [bench/judge.md](bench/judge.md). Every answer, every judge's vote and every quote is saved with the run, so any mark can be checked by reading it.
-
-## Runs so far
-
-[bench/sample](bench/sample) holds a real run of this runner on six of the tests, one from each group: the model's full answers, each judge's vote and the passages they quoted.
-
-The results table on the site is an outside run, KarenBench 50 by PorkiCoder Research. It is credited there and its numbers are kept in [bench/external](bench/external).
 
 ## The score
 
