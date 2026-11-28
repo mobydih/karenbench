@@ -1,10 +1,11 @@
 /* The chat, in its own section. Once a conversation starts the models and their running scores
    stay pinned at the top and the input stays docked at the bottom of the screen.
    Uses the page's variables from styles.css; square surfaces, hairlines only. */
-#try.chat { --n: 4; --row: clamp(64px, 4.9vw, 116px); display: flex; flex-direction: column; padding-bottom: clamp(40px, 3.6vw, 90px); }
+#try.chat { --n: 4; --row: clamp(72px, 5.6vw, 132px); display: flex; flex-direction: column; min-height: calc(100svh - var(--bar)); padding-bottom: clamp(40px, 3.6vw, 90px); }
 
 
-.chat-body { display: flex; flex-direction: column; padding-top: clamp(14px, 1.2vw, 30px); }
+.chat-body { display: flex; flex-direction: column; padding-top: clamp(30px, 2.8vw, 70px); }
+.chat.live .chat-body { flex: 1; }
 /* before the first message: the name fills the space between the post and the input */
 .chat-empty { flex: 1; display: flex; align-items: center; padding: clamp(18px, 1.8vw, 46px) 0; }
 .chat-empty > * { width: 100%; }
@@ -12,7 +13,7 @@
 .try-grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: clamp(20px, 2.2cqw, 56px); }
 
 /* who answers; once the chat starts this row sticks under the top bar with each model's score */
-.try-head { padding: 0 0 clamp(2px, 0.3vw, 8px); }
+.try-head { padding: clamp(20px, 1.7vw, 42px) 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
 .try-head b { display: block; font-size: clamp(18px, 1.35vw, 32px); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
 .chat.live .try-head { position: sticky; top: var(--bar); z-index: 4; padding: clamp(12px, 1vw, 26px) 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--bg); }
 .chat.live .try-head > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.8em; align-items: center; }
@@ -40,17 +41,18 @@
 .try-why q { quotes: '\201C' '\201D'; }
 
 /* the input; once a conversation starts it stays docked at the bottom of the screen while the chat is in view */
-.chat-dock { padding: clamp(14px, 1.2vw, 30px) 0 0; background: var(--bg); }
-.chat.live .chat-dock { position: sticky; bottom: 0; z-index: 5; padding-bottom: clamp(18px, 1.5vw, 38px); }
+/* before the first message it sits in the middle of the open space */
+.chat-dock { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: clamp(44px, 4.2vw, 104px) 0; background: var(--bg); }
+.chat.live .chat-dock { flex: none; display: block; position: sticky; bottom: 0; z-index: 5; padding: clamp(14px, 1.2vw, 30px) 0 clamp(18px, 1.5vw, 38px); }
 .try-in { display: flex; }
-.try-in input { flex: 1; min-width: 0; height: var(--row); padding: 0 1.1em; border: 1px solid #fff; border-right: 0; border-radius: 0; outline: 0; background: var(--bg); color: var(--fg); font: inherit; font-size: clamp(22px, 1.85vw, 44px); }
+.try-in input { flex: 1; min-width: 0; height: var(--row); padding: 0 1.1em; border: 1px solid #fff; border-right: 0; border-radius: 0; outline: 0; background: var(--bg); color: var(--fg); font: inherit; font-size: clamp(24px, 2.05vw, 50px); }
 .try-in input::placeholder { color: var(--mute); }
 .try-in input:disabled { border-color: var(--rule); }
-.try-in button { all: unset; box-sizing: border-box; display: flex; align-items: center; height: var(--row); padding: 0 1.9em; border: 1px solid #fff; background: #fff; color: #000; font-size: clamp(22px, 1.85vw, 44px); font-weight: 650; cursor: pointer; transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease; }
+.try-in button { all: unset; box-sizing: border-box; display: flex; align-items: center; height: var(--row); padding: 0 1.9em; border: 1px solid #fff; background: #fff; color: #000; font-size: clamp(24px, 2.05vw, 50px); font-weight: 650; cursor: pointer; transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease; }
 .try-in button:disabled { border-color: var(--rule); background: transparent; color: var(--mute); cursor: default; }
 .try-in button:focus-visible, .try-eg button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
-.try-eg { display: flex; flex-wrap: wrap; gap: 0.4em clamp(20px, 2.2vw, 56px); margin-top: 1em; font-size: clamp(14px, 0.95vw, 22px); }
+.try-eg { display: flex; flex-wrap: wrap; gap: 0.6em clamp(24px, 2.6vw, 64px); margin-top: 1.6em; font-size: clamp(15px, 1.05vw, 25px); }
 .try-eg button { all: unset; cursor: pointer; color: var(--mute); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; transition: color 0.25s ease; }
 .try-eg button:hover:not(:disabled) { color: var(--fg); }
 .try-eg button:disabled { cursor: default; text-decoration: none; }
