@@ -31,11 +31,14 @@ const isMark = (v) => v === 0 || v === 1 || v === 2;
 function rich(s) {
   const clean = s
     .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^>\s?/gm, '')
     .replace(/^\s*[-*]\s+/gm, '• ')
     .replace(/\n{3,}/g, '\n\n');
   return clean
     .split(/(\*\*[^*\n]+\*\*)/g)
-    .map((part, i) => (part.length > 4 && part.startsWith('**') && part.endsWith('**') ? <b key={i}>{part.slice(2, -2)}</b> : part));
+    .map((part, i) =>
+      part.length > 4 && part.startsWith('**') && part.endsWith('**') ? <b key={i}>{part.slice(2, -2)}</b> : part.replace(/\*([^*\n]+)\*/g, '$1')
+    );
 }
 
 // Same look as the marks in the Tests section: brighter with the mark, an empty outline for 0.
