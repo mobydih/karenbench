@@ -192,14 +192,14 @@ export default function Try({ intro = null, empty = null, onLive }) {
     </form>
   );
 
-  // A full screen chat: the intro is the first message, the models and their running scores stay
+  // A chat in its own section: the models and their running scores stay
   // pinned at the top, turns run oldest to newest and the input stays docked at the bottom.
   return (
     <section id="try" className={`chat${started ? ' live' : ''}`} ref={box} style={{ '--n': models.length }}>
-      <h2>Try it</h2>
+      <h2>Ask</h2>
       <div className="chat-body">
         {intro && <div className="chat-intro">{intro}</div>}
-        {!started && <div className="chat-empty">{empty}</div>}
+        {!started && empty && <div className="chat-empty">{empty}</div>}
 
         <div className="try-grid try-head">
           {models.map((m) => {

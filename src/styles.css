@@ -31,7 +31,8 @@ a:hover { text-decoration: underline; text-underline-offset: 0.22em; text-decora
 .page { container-type: inline-size; }
 
 /* hero */
-.hero { position: relative; }
+.hero { position: relative; padding: clamp(20px, 2.6vh, 60px) 0 clamp(28px, 2.2vw, 56px); }
+#origin { padding-bottom: clamp(28px, 2.3vw, 58px); }
 .dots { position: absolute; z-index: 0; top: 0; height: clamp(520px, 62vw, 1300px); max-height: 100%; left: 50%; width: 100vw; transform: translateX(-50%); pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 40%, transparent 96%); mask-image: linear-gradient(to bottom, #000 0, #000 40%, transparent 96%); }
 .name { position: relative; z-index: 1; margin: 0 0 0 -0.072em; font-size: 17.44cqw; font-weight: 800; letter-spacing: -0.055em; line-height: 0.84; white-space: nowrap; color: #fff; }
 .post { display: block; max-width: 60cqw; }

@@ -61,7 +61,7 @@ function TopBar({ past }) {
         <CopyAddress />
         <nav>
           {own.models.length > 0 && <a href="#run">Our run</a>}
-          <a href="#try">Try it</a>
+          <a href="#try">Ask</a>
           <a href="#results">Results</a>
           <a href="#tests">Tests</a>
           <a href="#scoring">Scoring</a>
@@ -117,7 +117,7 @@ function CopyAddress() {
   );
 }
 
-function Hero({ titleRef, onLive }) {
+function Hero({ titleRef }) {
   return (
     <header className="hero" id="top">
       <div className="dots" aria-hidden="true">
@@ -133,16 +133,22 @@ function Hero({ titleRef, onLive }) {
           shockStrength={4}
         />
       </div>
-      <Try
-        intro={<Post />}
-        empty={
-          <h1 className="name" ref={titleRef}>
-            {bench.name}
-          </h1>
-        }
-        onLive={onLive}
-      />
+      <h1 className="name" ref={titleRef}>
+        {bench.name}
+      </h1>
     </header>
+  );
+}
+
+// The post that asked for this benchmark, in its own section right under the name.
+function Origin() {
+  return (
+    <section id="origin">
+      <h2>Origin</h2>
+      <div>
+        <Post />
+      </div>
+    </section>
   );
 }
 
@@ -560,8 +566,6 @@ function Footer() {
 export default function App() {
   const titleRef = useRef(null);
   const [past, setPast] = useState(false);
-  // Once a chat has started the big name is gone, so the small one in the top bar stays on.
-  const [live, setLive] = useState(false);
   useEffect(() => {
     const el = titleRef.current;
     if (!el) return;
@@ -572,10 +576,12 @@ export default function App() {
 
   return (
     <>
-      <TopBar past={past || live} />
+      <TopBar past={past} />
       <div className="wrap">
         <div className="page">
-          <Hero titleRef={titleRef} onLive={setLive} />
+          <Hero titleRef={titleRef} />
+          <Origin />
+          <Try />
           <OwnRun />
           <Results />
           <Tests />
