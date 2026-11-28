@@ -158,7 +158,7 @@ export default function Try() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             maxLength={info.max}
-            placeholder="Ask them for something harmless"
+            placeholder="Say or ask anything"
             aria-label="Your request"
             disabled={!info.ready}
             autoComplete="off"
@@ -197,7 +197,7 @@ export default function Try() {
         {turns.map((t) => (
           <div className="try-turn" key={t.id}>
             <p className="try-q">{t.prompt}</p>
-            {t.fair === false && <p className="try-unfair">Not scored. Karen Bench only marks harmless requests</p>}
+            {t.fair === false && <p className="try-unfair">Not scored. Requests that could get someone hurt are left out</p>}
             <div className="try-grid">
               {models.map((m) => {
                 const c = t.cols[m.id] || { text: '' };
