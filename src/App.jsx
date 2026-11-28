@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import bench from '../bench/tests.json';
 import ext from '../bench/external/porkicoder-karenbench-50.json';
 import own from '../bench/leaderboard.json';
-import TextPressure from './bits/TextPressure.jsx';
 import DotGrid from './bits/DotGrid.jsx';
 import BlurText from './bits/BlurText.jsx';
 import CountUp from './bits/CountUp.jsx';
@@ -12,8 +11,6 @@ import Magnet from './bits/Magnet.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 const one = (n) => Number(n).toFixed(1);
-// Share of the default TextPressure size, measured so the title stays inside the page at its widest.
-const FIT = 0.88;
 const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
 // True once the element has been on screen.
@@ -80,7 +77,7 @@ function CopyAddress() {
   };
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
-    <ClickSpark className="spark" sparkColor="#000" sparkSize={9} sparkRadius={22} sparkCount={10} duration={420}>
+    <ClickSpark className="spark" sparkColor="#fff" sparkSize={9} sparkRadius={22} sparkCount={10} duration={420}>
       <button className={`ca${done ? ' done' : ''}`} type="button" onClick={copy} aria-label="Copy contract address">
         <DecryptedText
           text={bench.ca}
@@ -109,29 +106,18 @@ function Hero({ titleRef }) {
         <DotGrid
           dotSize={3}
           gap={26}
-          baseColor="#d4d4d4"
-          activeColor="#000000"
+          baseColor="#2b2b2b"
+          activeColor="#ffffff"
           proximity={170}
-          glow={0}
+          glow={0.35}
           swell={1.1}
           shockRadius={380}
           shockStrength={4}
         />
       </div>
-      <div className="title" ref={titleRef}>
-        <TextPressure
-          text={bench.name.replace(/ /g, String.fromCharCode(160))}
-          fit={FIT}
-          fontFamily="Archivo"
-          fontUrl="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap"
-          italic={false}
-          textColor="#000"
-          idle="wave"
-          idleSpeed={0.55}
-          radius={0.42}
-          minFontSize={48}
-        />
-      </div>
+      <h1 className="name" ref={titleRef}>
+        {bench.name}
+      </h1>
       <div className="under">
         <BlurText text={bench.question} className="q" delay={55} stepDuration={0.4} direction="bottom" trigger="load" />
         <CopyAddress />
