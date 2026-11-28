@@ -24,8 +24,6 @@ a:hover { text-decoration: underline; text-underline-offset: 0.22em; text-decora
 .top.past .mark { opacity: 1; pointer-events: auto; }
 .top .mark:hover { text-decoration: none; }
 .top nav { display: flex; gap: clamp(22px, 2.4vw, 60px); font-weight: 500; }
-.top .spark { margin-left: auto; margin-right: clamp(24px, 2.8vw, 70px); }
-.top .ca { font-size: clamp(13px, 0.92vw, 22px); }
 
 .wrap { max-width: calc(1840px + 2 * var(--g)); margin: 0 auto; padding: var(--bar) var(--g) 0; }
 .page { container-type: inline-size; }
@@ -154,6 +152,8 @@ h3 { margin: 0; font-size: clamp(22px, 1.9vw, 46px); font-weight: 700; letter-sp
 
 footer { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--rule); padding: clamp(20px, 1.7vw, 42px) 0; font-weight: 600; background: var(--bg); }
 footer a { display: flex; }
+footer .spark { margin-left: auto; margin-right: clamp(24px, 2.8vw, 70px); }
+footer .ca { font-size: clamp(14px, 1vw, 24px); font-weight: 400; }
 footer svg { width: 1.6em; height: 1.6em; }
 
 /* phones */
@@ -161,11 +161,7 @@ footer svg { width: 1.6em; height: 1.6em; }
   :root { --g: 16px; --bar: 52px; }
   body { font-size: 16px; }
 
-  .top .mark { display: none; }
-  .top .spark { margin: 0 auto 0 0; }
-  .top .ca { font-size: 13px; }
-  .top .ca-full { display: none; }
-  .top .ca-short { display: inline; }
+  .top .mark { font-size: 17px; }
   .top nav { gap: 14px; font-size: 14px; }
 
   .hero { padding: 20px 0 26px; }
@@ -229,7 +225,9 @@ footer svg { width: 1.6em; height: 1.6em; }
   .moves .d { grid-column: 2; font-size: 16px; }
   .moves b { font-size: 26px; }
 
-  footer { font-size: 15px; }
+  footer { flex-wrap: wrap; row-gap: 16px; font-size: 15px; }
+  footer .spark { order: 3; flex: 1 0 100%; margin: 0; }
+  footer .ca { font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

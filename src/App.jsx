@@ -58,7 +58,6 @@ function TopBar({ past }) {
         <a className="mark" href="#top" tabIndex={past ? 0 : -1} aria-hidden={!past}>
           {bench.name}
         </a>
-        <CopyAddress />
         <nav>
           {own.models.length > 0 && <a href="#run">Our run</a>}
           <a href="#try">Ask</a>
@@ -554,7 +553,8 @@ function Scoring() {
 function Footer() {
   return (
     <footer>
-      <span>{bench.name}</span>
+      <span className="foot-name">{bench.name}</span>
+      <CopyAddress />
       <Magnet padding={50} magnetStrength={3}>
         <a href={bench.repo} aria-label="GitHub">
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
