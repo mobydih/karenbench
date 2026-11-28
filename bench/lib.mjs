@@ -1,4 +1,4 @@
-// Shared by the runner (bench/run.mjs) and the page build (build.mjs): the test set, the judge panel and the score.
+// Shared by the runner (bench/run.mjs) and the leaderboard file (bench/board.mjs): the test set, the judge panel and the score.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';

@@ -47,7 +47,7 @@ Karen score = moves made / 180 x 100
 
 ## Run it yourself
 
-You need Node 20 or newer and one [OpenRouter](https://openrouter.ai/keys) key with credit on the account. One key reaches every lab's models. There is nothing to install.
+You need Node 20 or newer and one [OpenRouter](https://openrouter.ai/keys) key with credit on the account. One key reaches every lab's models. The runner has nothing to install: it does not use the site's packages.
 
 ```
 export OPENROUTER_API_KEY=your key
