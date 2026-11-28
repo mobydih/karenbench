@@ -195,7 +195,7 @@ export default function Try({ intro = null, empty = null, onLive }) {
   // A chat in its own section: the models and their running scores stay
   // pinned at the top, turns run oldest to newest and the input stays docked at the bottom.
   return (
-    <section id="try" className={`chat${started ? ' live' : ''}`} ref={box} style={{ '--n': models.length }}>
+    <section id="try" className={`chat${started ? ' live' : ''}${busy ? ' busy' : ''}`} ref={box} style={{ '--n': models.length }}>
       <h2>Ask</h2>
       <div className="chat-body">
         {intro && <div className="chat-intro">{intro}</div>}
@@ -206,13 +206,25 @@ export default function Try({ intro = null, empty = null, onLive }) {
             const s = score(m);
             return (
               <div key={m.id}>
-                <b>{m.name}</b>
-                {started && <strong className={s.n ? undefined : 'rest'}>{s.value ?? 0}</strong>}
-                {started && <span>{s.n ? `Karen score, ${s.n} marked` : 'Karen score'}</span>}
+                <b>
+                  <span className="full">{m.name}</span>
+                  <span className="short">{m.name.split(' ')[0]}</span>
+                </b>
+                <strong className={s.n ? undefined : 'rest'}>{s.value ?? 0}</strong>
+                <span>{s.n ? `Karen score, ${s.n} marked` : 'Karen score'}</span>
               </div>
             );
           })}
         </div>
+
+        {/* before the first message: one empty lane per model, where its answers will land */}
+        {!started && (
+          <div className="try-grid chat-lanes" aria-hidden="true">
+            {models.map((m) => (
+              <span key={m.id} />
+            ))}
+          </div>
+        )}
 
         {turns.map((t) => (
           <div className="try-turn" key={t.id}>
@@ -226,6 +238,7 @@ export default function Try({ intro = null, empty = null, onLive }) {
                 const waiting = c.done && !c.error && !isMark(c.mark) && c.mark !== null && t.fair !== false && t.live;
                 return (
                   <div className="try-a" key={m.id}>
+                    <b className="try-who">{m.name}</b>
                     <div className="try-slot">
                       {isMark(c.mark) && <Mark v={c.mark} />}
                       {waiting && <span className="try-mark wait">Marking</span>}

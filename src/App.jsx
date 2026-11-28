@@ -97,14 +97,17 @@ function CopyAddress() {
   return (
     <ClickSpark className="spark" sparkColor="#fff" sparkSize={9} sparkRadius={22} sparkCount={10} duration={420}>
       <button className={`ca${done ? ' done' : ''}`} type="button" onClick={copy} aria-label="Copy contract address">
-        <DecryptedText
-          text={bench.ca}
-          animateOn="view"
-          sequential
-          revealDirection="start"
-          speed={26}
-          characters={BASE58}
-        />
+        <span className="ca-full">
+          <DecryptedText
+            text={bench.ca}
+            animateOn="view"
+            sequential
+            revealDirection="start"
+            speed={26}
+            characters={BASE58}
+          />
+        </span>
+        <span className="ca-short" aria-hidden="true">{`${bench.ca.slice(0, 4)}…${bench.ca.slice(-4)}`}</span>
         <svg className="cp" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
           <rect x="5.5" y="5.5" width="8" height="8" />
           <path d="M10.5 5.5v-3h-8v8h3" />
@@ -240,7 +243,7 @@ function Results() {
                       const text = `${m.name}: ${c.label} ${one(v)} of 20`;
                       return (
                         <span
-                          className="seg"
+                          className={`seg${v < 2.5 ? " sm" : ""}`}
                           key={c.key}
                           style={{ flexGrow: v, background: CAT_COLORS[j] }}
                           onMouseMove={(e) => setTip({ x: e.clientX, y: e.clientY, text })}
