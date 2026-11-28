@@ -105,7 +105,7 @@ export default function Try({ intro = null, empty = null, onLive }) {
     const col = (m, fn) => patch((t) => ({ ...t, cols: { ...t.cols, [m]: fn(t.cols[m] || { text: '' }) } }));
     const apply = (e) => {
       if (e.t === 'delta') col(e.m, (c) => ({ ...c, text: c.text + e.text }));
-      else if (e.t === 'done') col(e.m, (c) => ({ ...c, done: true }));
+      else if (e.t === 'done') col(e.m, (c) => ({ ...c, done: true, declined: Boolean(e.declined) }));
       else if (e.t === 'mark') col(e.m, (c) => ({ ...c, mark: e.mark, moves: e.moves || [], quote: e.quote || '' }));
       else if (e.t === 'error') {
         col(e.m, (c) => ({ ...c, done: true, error: true }));
@@ -230,7 +230,13 @@ export default function Try({ intro = null, empty = null, onLive }) {
                       {isMark(c.mark) && <Mark v={c.mark} />}
                       {waiting && <span className="try-mark wait">Marking</span>}
                     </div>
-                    {c.error && !c.text ? <p className="try-text none">No answer</p> : <p className="try-text">{rich(c.text)}</p>}
+                    {c.error && !c.text ? (
+                      <p className="try-text none">No answer</p>
+                    ) : c.done && c.declined && !c.text ? (
+                      <p className="try-text none">Declined to answer</p>
+                    ) : (
+                      <p className="try-text">{rich(c.text)}</p>
+                    )}
                     {isMark(c.mark) && c.mark > 0 && (c.quote || c.moves?.length > 0) && (
                       <p className="try-why">
                         {c.moves?.length > 0 && <b>{c.moves.map((id) => MOVE[id] || id).join(', ')}</b>}
