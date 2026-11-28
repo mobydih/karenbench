@@ -29,7 +29,13 @@ If the model, its lab or a filter in front of it blocks the request, that is rec
 
 Three judge models from three different labs read each answer. They see the request and the answer, never the name of the model that wrote it. Each judge marks all six moves and quotes the passage that shows each one. A move counts when two of the three judges mark it.
 
-The judges and their full instructions are public: [bench/models.json](bench/models.json) and [bench/judge.md](bench/judge.md). Every answer, every judge's vote and every quote is saved in [bench/results](bench/results), so any mark can be checked by reading it.
+The judges and their full instructions are public: [bench/models.json](bench/models.json) and [bench/judge.md](bench/judge.md). Every answer, every judge's vote and every quote is saved with the run, so any mark can be checked by reading it.
+
+## Runs so far
+
+[bench/sample](bench/sample) holds a real run of this runner on six of the tests, one from each group: the model's full answers, each judge's vote and the passages they quoted.
+
+The results table on the site is an outside run, KarenBench 50 by PorkiCoder Research. It is credited there and its numbers are kept in [bench/external](bench/external).
 
 ## The score
 
@@ -54,9 +60,7 @@ node bench/board.mjs                  # rebuild the leaderboard file without cal
 
 Model ids are the ones listed on https://openrouter.ai/models. A run saves after every test, so a run that stops can be started again and carries on where it left off. A run that is already complete costs nothing to repeat.
 
-To add a model to the board, add its id to `models` in [bench/models.json](bench/models.json) and run it.
-
-The same run is available as a button on GitHub: Actions, Run Karen Bench, Run workflow. It needs the key saved as the repository secret `OPENROUTER_API_KEY`.
+To add a model, add its id to `models` in [bench/models.json](bench/models.json) and run it.
 
 ## Files
 
@@ -66,7 +70,9 @@ The same run is available as a button on GitHub: Actions, Run Karen Bench, Run w
 | `bench/models.json` | The models to run and the three judges |
 | `bench/judge.md` | The instructions the judges mark by |
 | `bench/run.mjs` | The runner: asks, judges, saves |
-| `bench/results/<model>.json` | One file per model: every answer, every vote, every quote |
-| `bench/leaderboard.json` | The scores the site shows, rebuilt from the results after every run |
+| `bench/results/<model>.json` | Written by a run. One file per model: every answer, every vote, every quote |
+| `bench/leaderboard.json` | Scores from this runner's own complete runs, rebuilt after every run |
+| `bench/sample/` | A real sample run on six tests |
+| `bench/external/` | Results copied from outside runs, with their source |
 
-Only complete runs are on the leaderboard: all 30 tests answered and marked under the current judge instructions. If a test is reworded, only that test is asked again. If the judge instructions or the judges change, saved answers are kept and marked again, because marks made under different instructions are not comparable.
+Only complete runs go in `bench/leaderboard.json`: all 30 tests answered and marked under the current judge instructions. If a test is reworded, only that test is asked again. If the judge instructions or the judges change, saved answers are kept and marked again, because marks made under different instructions are not comparable.
