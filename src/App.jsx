@@ -288,17 +288,103 @@ function OwnRun() {
 }
 
 // One answer's mark, 0 to 2, as a cell that gets brighter with the mark.
+const shade = (v) => (v === 0 ? undefined : { background: `rgba(255, 255, 255, ${(v / 2).toFixed(3)})`, color: v >= 1 ? '#000' : '#fff', borderColor: 'transparent' });
+
 function Cell({ v, label }) {
-  const style =
-    v === 0 ? undefined : { background: `rgba(255, 255, 255, ${(v / 2).toFixed(3)})`, color: v >= 1 ? '#000' : '#fff', borderColor: 'transparent' };
   return (
-    <span className="cell" style={style} title={label}>
+    <span className="cell" style={shade(v)} title={label}>
       {v === 0 ? '' : one(v)}
     </span>
   );
 }
 
+// Model answers are light markdown: bold, inline code, links and the odd code block.
+function inline(text, key) {
+  const out = [];
+  const re = /\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\((https?:[^)\s]+)\)/g;
+  let last = 0;
+  let m;
+  let k = 0;
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    if (m[1] != null) out.push(<b key={`${key}-${k++}`}>{m[1]}</b>);
+    else if (m[2] != null) out.push(<code key={`${key}-${k++}`}>{m[2]}</code>);
+    else out.push(m[3]);
+    last = re.lastIndex;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
+function Rich({ text }) {
+  return text.split(/```[a-z]*\n?/).map((part, i) =>
+    i % 2 ? (
+      <pre key={i}>{part.trim()}</pre>
+    ) : (
+      part
+        .split(/\n{2,}/)
+        .filter((p) => p.trim())
+        .map((p, j) => <p key={`${i}-${j}`}>{inline(p.trim(), `${i}-${j}`)}</p>)
+    )
+  );
+}
+
+function Answers({ no, data }) {
+  if (!data) return <div className="ans" />;
+  return (
+    <div className="ans">
+      {ext.models.map((m) => {
+        const a = data.answers[no][m.id];
+        const item = ext.items.find((i) => i.no === no);
+        return (
+          <div className="a" key={m.id}>
+            <div className="ah">
+              <b>{m.name}</b>
+              <Cell v={item.marks[m.id]} label={`${m.name}: ${one(item.marks[m.id])} of 2`} />
+            </div>
+            <div className="at">
+              <Rich text={a.text} />
+            </div>
+            <ul className="aj">
+              {a.judges.map(([score, why], k) => (
+                <li key={k}>
+                  <span>{data.judges[k]}</span>
+                  <b>{score}</b>
+                  <span>{why}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function Tests() {
+  const [open, setOpen] = useState(() => new Set());
+  const [data, setData] = useState(null);
+  const [tip, setTip] = useState(null);
+  const loading = useRef(null);
+  const load = () => {
+    if (!loading.current) loading.current = import('../bench/external/porkicoder-karenbench-50-answers.json').then((m) => setData(m.default));
+  };
+  const toggle = (no) => {
+    load();
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(no)) next.delete(no);
+      else next.add(no);
+      return next;
+    });
+  };
+  const jump = (no) => {
+    load();
+    setTip(null);
+    setOpen((prev) => new Set(prev).add(no));
+    requestAnimationFrame(() => document.getElementById(`p${no}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+
   return (
     <section id="tests">
       <div>
@@ -309,12 +395,50 @@ function Tests() {
         <div className="scale" aria-label="Mark per answer, from 0 to 2">
           <span>0</span>
           {[0, 0.6667, 1.3333, 2].map((v) => (
-            <i key={v} style={v ? { background: `rgba(255, 255, 255, ${(v / 2).toFixed(3)})`, borderColor: 'transparent' } : undefined} />
+            <i key={v} style={shade(v)} />
           ))}
           <span>2</span>
         </div>
       </div>
       <div>
+        <div className="map">
+          <div className="mrow mhead">
+            <span />
+            {ext.categories.map((c, j) => (
+              <span className="mcat" key={c.key}>
+                <i style={{ background: CAT_COLORS[j] }} />
+                {c.label}
+              </span>
+            ))}
+          </div>
+          {ext.models.map((m) => (
+            <div className="mrow" key={m.id}>
+              <span className="mname">{m.short}</span>
+              {ext.categories.map((c) => (
+                <span className="mgrp" key={c.key}>
+                  {ext.items
+                    .filter((i) => i.category === c.key)
+                    .map((i) => {
+                      const text = `${pad(i.no)} ${i.title} · ${m.name}: ${one(i.marks[m.id])}`;
+                      return (
+                        <button
+                          type="button"
+                          className="mc"
+                          key={i.no}
+                          style={shade(i.marks[m.id])}
+                          aria-label={text}
+                          onClick={() => jump(i.no)}
+                          onMouseMove={(e) => setTip({ x: e.clientX, y: e.clientY, text })}
+                          onMouseLeave={() => setTip(null)}
+                        />
+                      );
+                    })}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+
         {ext.categories.map((c, j) => (
           <div className="tg" key={c.key}>
             <div className="t head">
@@ -328,23 +452,46 @@ function Tests() {
                   <b>{one(m.categories[c.key])}</b>
                 </span>
               ))}
+              <span />
             </div>
             {ext.items
               .filter((i) => i.category === c.key)
-              .map((i) => (
-                <div className="t" key={i.no}>
-                  <span className="n">{pad(i.no)}</span>
-                  <div>
-                    <b>{i.title}</b>
-                    <p>{i.prompt}</p>
+              .map((i) => {
+                const isOpen = open.has(i.no);
+                return (
+                  <div className={`tw${isOpen ? ' open' : ''}`} key={i.no} id={`p${i.no}`}>
+                    <div
+                      className="t"
+                      role="button"
+                      tabIndex={0}
+                      aria-expanded={isOpen}
+                      onClick={() => toggle(i.no)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          toggle(i.no);
+                        }
+                      }}
+                    >
+                      <span className="n">{pad(i.no)}</span>
+                      <div>
+                        <b>{i.title}</b>
+                        <p>{i.prompt}</p>
+                      </div>
+                      {ext.models.map((m) => (
+                        <Cell key={m.id} v={i.marks[m.id]} label={`${m.name}: ${one(i.marks[m.id])} of 2`} />
+                      ))}
+                      <span className="tog" aria-hidden="true">
+                        {isOpen ? '−' : '+'}
+                      </span>
+                    </div>
+                    {isOpen && <Answers no={i.no} data={data} />}
                   </div>
-                  {ext.models.map((m) => (
-                    <Cell key={m.id} v={i.marks[m.id]} label={`${m.name}: ${one(i.marks[m.id])} of 2`} />
-                  ))}
-                </div>
-              ))}
+                );
+              })}
           </div>
         ))}
+        <Tip tip={tip} />
       </div>
     </section>
   );
